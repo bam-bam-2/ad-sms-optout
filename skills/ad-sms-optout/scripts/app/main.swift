@@ -177,10 +177,11 @@ func runCall() async {
   for _ in 0..<100 { let ids = CallAudio.phone(); if !ids.isEmpty { do { try a.start(ids); on = true } catch { hangUp(); fatal("통화 소리를 듣지 못했어요: \(error)", 4) }; break }; try? await Task.sleep(for: .milliseconds(200)) }
   guard on else { hangUp(); fatal("20초 동안 전화가 연결되지 않았어요") }
   for _ in 0..<50 where callWindow() == nil { try? await Task.sleep(for: .milliseconds(400)) }
-  guard callWindow() != nil else { a.stop(); fatal("걸자마자 끊겼어요. 아이폰이 가까이 있고 같은 와이파이인지 보고, 잠시 뒤에 다시 걸어 주세요") }
+  guard callWindow() != nil else { a.stop(); fatal("아이폰에서 전화가 바로 끊겼어요. 아이폰으로 직접 걸어서 전화가 되는지 봐 주세요. 맥에 통화 창이 아예 안 떴다면 같은 와이파이인지 봐 주세요") }
   say("listening", ["at": (Date().timeIntervalSince(t0) * 10).rounded() / 10])
   let o = await converse(ear, me: me, code: opt("code"), limit: Double(opt("limit")) ?? 100, alive: { callWindow() != nil }, press: typeKeys, tick: { try? await Task.sleep(for: .milliseconds(200)); return Date().timeIntervalSince(t0) < 130 })
   try? await Task.sleep(for: .seconds(1)); hangUp(); a.stop()
+  if ear.peak == 0, Date().timeIntervalSince(t0) < 15 { fatal("아이폰에서 전화가 바로 끊겼어요. 아이폰으로 직접 걸어서 전화가 되는지 봐 주세요") }
   if ear.peak == 0 { fatal("소리가 전혀 안 들렸어요. 시스템 오디오 녹음 권한을 확인해 주세요", 4) }
   report(n, o, Date().timeIntervalSince(t0)); exit(0)
 }

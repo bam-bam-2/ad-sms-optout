@@ -143,6 +143,8 @@ def setup():
         APP.parent.mkdir(exist_ok=True)
         if subprocess.run([HERE / "build.sh"]).returncode:
             sys.exit(1)
+        # 다시 만든 앱에는 예전 권한이 안 먹는데 설정에는 그대로 보인다. 이 앱의 옛 항목만 지우고 새로 묻는다
+        subprocess.run(["tccutil", "reset", "Accessibility", "io.github.bam-bam-2.ad-sms-optout"], capture_output=True)
     print("창이 뜨면 '허용'을 눌러 주세요. 손쉬운 사용은 시스템 설정에서 AdSmsOptout을 켜면 돼요")
     ev = app(["setup"], 120)
     r = ev[-1] if ev else {}
